@@ -1,0 +1,16 @@
+site_name: Recomendador de filmes — baselines
+theme:
+  name: material
+  language: pt-BR
+plugins:
+  - search
+  - mkdocstrings:
+      handlers:
+        python:
+          paths: [src]
+          options:
+            docstring_style: numpy
+nav:
+  - Início: index.md
+  - Decisões: architecture.md
+  - API: api.md
