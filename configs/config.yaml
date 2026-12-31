@@ -1,0 +1,31 @@
+version: 0.1.0
+seed: 42
+
+dataset:
+  name: ml-latest-small  # ou ml-1m
+
+feedback:
+  positive_threshold: 4.0  # nota >= limiar é item relevante
+  train_mode: positive     # positive | all | rating
+
+split:
+  primary: per_user
+  strategies: [per_user, global]
+  test_fraction: 0.2
+  validation_fraction: 0.1
+  min_history: 5           # usuários com menos interações ficam só no treino
+
+evaluation:
+  k_values: [10, 20]
+  primary_k: 10
+  n_bootstrap: 2000
+  confidence_level: 0.95
+  batch_size: 512
+
+cold_start:
+  history_sizes: [0, 1, 3, 5, 10]
+  user_fraction: 0.2
+
+experiment:
+  name: recomendador-movielens
+  tracking_uri: sqlite:///mlruns/mlflow.db
