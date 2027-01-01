@@ -130,6 +130,6 @@ def compute_cold_shares(train: pl.DataFrame, heldout: pl.DataFrame) -> dict[str,
         cold_item=~pl.col("movie_id").is_in(train["movie_id"].unique().implode()),
     )
     return {
-        "cold_user_share": float(flags["cold_user"].mean()),
-        "cold_item_share": float(flags["cold_item"].mean()),
+        "cold_user_share": float(flags["cold_user"].sum() / flags.height),
+        "cold_item_share": float(flags["cold_item"].sum() / flags.height),
     }

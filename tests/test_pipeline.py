@@ -1,6 +1,6 @@
 """Integração ponta a ponta com dados sintéticos."""
 
-from datetime import UTC, datetime
+from datetime import datetime, timezone
 from pathlib import Path
 
 import pytest
@@ -17,7 +17,7 @@ from pipelines.preparation import run_preparation
 def seed_bronze(settings: Settings, content: bytes) -> None:
     """Grava um snapshot em cache para o pipeline não acessar a rede."""
     name = settings.dataset.name
-    stamp = datetime(2026, 1, 1, tzinfo=UTC).strftime("%Y-%m-%dT%H%M%S%fZ")
+    stamp = datetime(2026, 1, 1, tzinfo=timezone.utc).strftime("%Y-%m-%dT%H%M%S%fZ")
     snapshot = settings.paths.bronze / name / stamp
     snapshot.mkdir(parents=True)
     archive = snapshot / f"{name}.zip"

@@ -42,7 +42,7 @@ class InteractionData:
 
     def count_item_users(self) -> np.ndarray:
         """Conta quantos usuários têm cada item no sinal de treino."""
-        return np.asarray((self.matrix > 0).sum(axis=0)).ravel().astype(np.float64)
+        return np.asarray(sparse.csr_matrix(self.matrix > 0).sum(axis=0)).ravel().astype(np.float64)
 
 
 def map_to_index(values: np.ndarray, vocabulary: np.ndarray) -> np.ndarray:

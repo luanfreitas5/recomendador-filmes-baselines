@@ -1,9 +1,9 @@
 """Interface comum dos recomendadores."""
 
 from abc import ABC, abstractmethod
-from typing import Self
 
 import numpy as np
+from typing_extensions import Self
 
 from data.interactions import InteractionData
 

@@ -1,3 +1,4 @@
+from datetime import datetime
 from pathlib import Path
 
 import httpx
@@ -42,6 +43,21 @@ def test_download_redownloads_corrupted_cache(tmp_path: Path, zip_bytes: bytes):
     assert len(calls) == 2
 
 
+def test_download_handles_repeated_timestamp(
+    tmp_path: Path, zip_bytes: bytes, monkeypatch: pytest.MonkeyPatch
+):
+    class FrozenDatetime(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return cls(2026, 1, 1, tzinfo=tz)
+
+    monkeypatch.setattr("data.downloader.datetime", FrozenDatetime)
+    client = build_client(zip_bytes, [])
+    first = download_dataset("ml-latest-small", tmp_path, client=client)
+    second = download_dataset("ml-latest-small", tmp_path, force=True, client=client)
+    assert second.parent.name > first.parent.name
+
+
 def test_download_fails_fast_on_404(tmp_path: Path):
     calls: list[str] = []
     with pytest.raises(httpx.HTTPStatusError):
@@ -70,8 +86,10 @@ def test_per_user_split_respects_time_order(ratings: pl.DataFrame):
 
 def test_global_split_has_no_future_in_train(ratings: pl.DataFrame):
     split = split_global(ratings, 0.2, 0.1)
-    assert split.train["timestamp"].max() < split.validation["timestamp"].min()
-    assert split.validation["timestamp"].max() < split.test["timestamp"].min()
+    assert (
+        split.train["timestamp"].to_numpy().max() < split.validation["timestamp"].to_numpy().min()
+    )
+    assert split.validation["timestamp"].to_numpy().max() < split.test["timestamp"].to_numpy().min()
 
 
 @settings(max_examples=30, deadline=None)

@@ -4,13 +4,13 @@
 um modelo sem sentido, sem gerar erro.
 """
 
-from typing import Self
-
 import numpy as np
 from implicit.als import AlternatingLeastSquares
 from implicit.bpr import BayesianPersonalizedRanking
 from implicit.nearest_neighbours import bm25_weight
+from scipy import sparse
 from threadpoolctl import threadpool_limits
+from typing_extensions import Self
 
 from data.interactions import InteractionData
 from models.base import Recommender
@@ -96,7 +96,7 @@ class BPRRecommender(FactorizationRecommender):
             random_state=self.seed,
             num_threads=1,
         )
-        model.fit((data.matrix > 0).astype(np.float32).tocsr(), show_progress=False)
+        model.fit(sparse.csr_matrix(data.matrix > 0, dtype=np.float32), show_progress=False)
         self.user_factors = np.asarray(model.user_factors)
         self.item_factors = np.asarray(model.item_factors)
         return self

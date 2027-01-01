@@ -5,7 +5,7 @@ description = "Baselines e modelos clássicos de recomendação no MovieLens com
 readme = "README.md"
 license = { text = "MIT" }
 authors = [{ name = "Luan Freitas" }]
-requires-python = ">=3.12"
+requires-python = ">=3.10"
 dependencies = [
     "httpx>=0.27",               # download do MovieLens
     "implicit>=0.7.2",           # ALS, BPR e ponderação BM25
@@ -20,6 +20,7 @@ dependencies = [
     "rich>=13.8",                # logging e barras de progresso
     "scipy>=1.14",               # matrizes esparsas
     "threadpoolctl>=3.5",        # limita threads BLAS durante o ALS
+    "typing-extensions>=4.12",   # typing.Self no Python 3.10
 ]
 
 [dependency-groups]
@@ -36,6 +37,7 @@ quality = [
     "bandit[toml]>=1.7",
     "interrogate>=1.7",
     "pip-audit>=2.7",
+    "tomli>=2.0; python_version < '3.11'",  # scripts/audit_dependencies.py
     "vulture>=2.13",
     "xenon>=0.9",
 ]
@@ -47,7 +49,7 @@ default-groups = ["dev"]
 
 [tool.ruff]
 line-length = 100
-target-version = "py312"
+target-version = "py310"
 src = ["src", "tests"]
 extend-exclude = ["notebooks"]
 
@@ -71,7 +73,7 @@ known-first-party = [
 [tool.basedpyright]
 include = ["src", "tests"]
 extraPaths = ["src"]
-pythonVersion = "3.12"
+pythonVersion = "3.10"
 typeCheckingMode = "basic"
 
 [tool.pytest.ini_options]
@@ -108,3 +110,6 @@ version_provider = "pep621"
 tag_format = "v$version"
 update_changelog_on_bump = true
 major_version_zero = true
+
+[tool.pip-audit-ignore]
+"CVE-2026-137940" = { reason = "pillow (via matplotlib) sem correção; ImageMath não é usado", review_by = 2027-03-01 }

@@ -4,8 +4,9 @@ import logging
 import os
 import platform
 import random
-import subprocess
-from datetime import UTC, datetime
+import shutil
+import subprocess  # nosec B404
+from datetime import datetime, timezone
 from importlib.metadata import version
 from pathlib import Path
 
@@ -50,12 +51,13 @@ def read_git_sha(root_dir: Path) -> str:
     --------
     >>> read_git_sha(Path("."))
     """
+    git = shutil.which("git") or "git"
     try:
-        sha = subprocess.check_output(
-            ["git", "rev-parse", "HEAD"], cwd=root_dir, text=True, stderr=subprocess.DEVNULL
+        sha = subprocess.check_output(  # nosec B603
+            [git, "rev-parse", "HEAD"], cwd=root_dir, text=True, stderr=subprocess.DEVNULL
         ).strip()
-        status = subprocess.check_output(
-            ["git", "status", "--porcelain"], cwd=root_dir, text=True
+        status = subprocess.check_output(  # nosec B603
+            [git, "status", "--porcelain"], cwd=root_dir, text=True
         ).strip()
     except (OSError, subprocess.CalledProcessError):
         logger.warning("Sem commit Git: a execução não é rastreável pelo código.")
@@ -88,7 +90,7 @@ def build_provenance(root_dir: Path, data_sha256: str, seed: int) -> dict[str, o
     >>> build_provenance(Path("."), "abc", 42)
     """
     return {
-        "created_at": datetime.now(UTC).isoformat(),
+        "created_at": datetime.now(timezone.utc).isoformat(),
         "git_sha": read_git_sha(root_dir),
         "data_sha256": data_sha256,
         "seed": seed,

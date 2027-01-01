@@ -1,9 +1,8 @@
 """Baselines obrigatórios: aleatório e popularidade."""
 
-from typing import Self
-
 import numpy as np
 import polars as pl
+from typing_extensions import Self
 
 from data.interactions import InteractionData, map_to_index
 from models.base import Recommender
@@ -55,7 +54,7 @@ class RecentPopularityRecommender(PopularityRecommender):
 
     def fit(self, data: InteractionData) -> Self:
         """Conta avaliações dentro da janela."""
-        start = data.train["timestamp"].max() - self.window_days * SECONDS_PER_DAY
+        start = int(data.train["timestamp"].to_numpy().max()) - self.window_days * SECONDS_PER_DAY
         recent = data.train.filter(pl.col("timestamp") >= start)
         columns = map_to_index(recent["movie_id"].to_numpy(), data.item_ids)
         self.counts = np.bincount(columns, minlength=data.n_items).astype(np.float64)

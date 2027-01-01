@@ -5,7 +5,7 @@ import json
 import logging
 import time
 import zipfile
-from datetime import UTC, datetime
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import httpx
@@ -150,8 +150,12 @@ def download_dataset(
         return cached
 
     url = f"{BASE_URL}/{name}.zip"
-    collected_at = datetime.now(UTC)
+    collected_at = datetime.now(timezone.utc)
     final_dir = dataset_dir / collected_at.strftime("%Y-%m-%dT%H%M%S%fZ")
+    # o relógio pode repetir o instante (Windows, ~16 ms); o snapshot anterior é imutável
+    while final_dir.exists():
+        collected_at += timedelta(microseconds=1)
+        final_dir = dataset_dir / collected_at.strftime("%Y-%m-%dT%H%M%S%fZ")
     partial_dir = final_dir.with_name(f"{final_dir.name}.partial")
     partial_dir.mkdir(parents=True, exist_ok=False)
     archive = partial_dir / f"{name}.zip"

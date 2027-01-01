@@ -1,9 +1,8 @@
 """Item-kNN: cosseno com encolhimento e top-k vizinhos."""
 
-from typing import Self
-
 import numpy as np
 from scipy import sparse
+from typing_extensions import Self
 
 from data.interactions import InteractionData
 from models.base import Recommender
@@ -41,8 +40,9 @@ def compute_item_similarity(
     values *= pairs.data / (pairs.data + shrinkage)
     similarity = sparse.csr_matrix((values, (pairs.row, pairs.col)), shape=cooccurrence.shape)
 
-    for row in range(similarity.shape[0]):
-        low, high = similarity.indptr[row], similarity.indptr[row + 1]
+    indptr = np.asarray(similarity.indptr)
+    for row in range(len(indptr) - 1):
+        low, high = indptr[row], indptr[row + 1]
         if high - low > n_neighbors:
             drop = np.argsort(-similarity.data[low:high], kind="stable")[n_neighbors:]
             similarity.data[low + drop] = 0
@@ -61,7 +61,7 @@ class ItemKNNRecommender(Recommender):
 
     def fit(self, data: InteractionData) -> Self:
         """Calcula a vizinhança a partir do sinal binarizado."""
-        self.history = (data.matrix > 0).astype(np.float64).tocsr()
+        self.history = sparse.csr_matrix(data.matrix > 0, dtype=np.float64)
         self.similarity = compute_item_similarity(self.history, self.n_neighbors, self.shrinkage)
         return self
 

@@ -1,6 +1,6 @@
 # 🎬 Quanto um recomendador precisa ser sofisticado para vencer a popularidade?
 
-![Python](https://img.shields.io/badge/python-3.12-blue)
+![Python](https://img.shields.io/badge/python-3.10%E2%80%933.14-blue)
 ![Licença](https://img.shields.io/badge/c%C3%B3digo-MIT-green)
 
 Comparação offline de recomendadores clássicos (aleatório, popularidade, item-kNN, ALS e BPR) no
